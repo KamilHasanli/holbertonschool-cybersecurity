@@ -6,25 +6,23 @@ if [ "$#" -ne 2 ]; then
     exit 1
 fi
 
-LOG_DIR="$1"
-LOG_GROUP="$2"
 LOGROTATE_FILE="/etc/logrotate.d/app"
 
-mkdir -p "$LOG_DIR"
-chown root:"$LOG_GROUP" "$LOG_DIR"
-chmod 2750 "$LOG_DIR"
+mkdir -p "$1"
+chown root:$2 "$1"
+chmod 2750 "$1"
 
-find "$LOG_DIR" -maxdepth 1 -type f -exec chown root:"$LOG_GROUP" {} + -exec chmod 0640 {} +
+find "$1" -maxdepth 1 -type f -exec chown root:$2 {} + -exec chmod 0640 {} +
 
 cat << EOF > "$LOGROTATE_FILE"
-${LOG_DIR%/}/*.log {
+${1%/}/*.log {
     daily
     missingok
     rotate 14
     compress
     delaycompress
     notifempty
-    create 0640 root $LOG_GROUP
+    create 0640 root $2
 }
 EOF
 
